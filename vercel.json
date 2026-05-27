@@ -1,0 +1,7 @@
+{
+  "buildCommand": "cd frontendsp && npm install && npm run build",
+  "outputDirectory": "frontendsp/dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

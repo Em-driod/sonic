@@ -1,28 +1,22 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, Music, Zap, Star, Globe, AlertCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../utils/api';
 
-const inputClass = 'w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3.5 text-white placeholder-zinc-700 focus:border-zinc-600 focus:outline-none transition-colors font-medium text-sm';
-const labelClass = 'block text-[10px] font-black text-zinc-600 uppercase tracking-[0.2em] mb-2';
+const inputClass = 'w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3.5 text-white placeholder-white focus:border-white focus:outline-none transition-colors font-medium text-sm';
+const labelClass = 'block text-[10px] font-black text-white uppercase tracking-[0.2em] mb-2';
 
-const plans = [
-  { id: 'basic', name: 'Basic', price: '₦20,000/mo', icon: Music },
-  { id: 'premium', name: 'Premium', price: '₦40,000/mo', icon: Zap },
-  { id: 'premium_plus', name: 'Premium+', price: '₦80,000/mo', icon: Star },
-  { id: 'standard', name: 'Standard', price: '₦320,000/mo', icon: Globe },
-];
+// Removed plans and PaystackPop
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const planFromUrl = searchParams.get('plan') || 'basic';
-
   const [formData, setFormData] = useState({
     name: '', email: '', password: '',
-    subscription: planFromUrl, agreeToTerms: false
+    artisteName: '', phone: '', whatsapp: '',
+    stateOfOrigin: '', nationality: '', socialLink: '',
+    agreeToTerms: false
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -31,18 +25,27 @@ export default function Register() {
     e.preventDefault();
     if (!formData.agreeToTerms) { setError('Please agree to the Terms of Service.'); return; }
     setError('');
+
     setLoading(true);
+
     try {
-      const response = await api.post('/auth/register', {
-        name: formData.name, email: formData.email,
-        password: formData.password, subscription: formData.subscription
+      const res = await api.post('/auth/register', {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        artisteName: formData.artisteName,
+        phone: formData.phone,
+        whatsapp: formData.whatsapp,
+        stateOfOrigin: formData.stateOfOrigin,
+        nationality: formData.nationality,
+        socialLink: formData.socialLink,
       });
-      localStorage.setItem('token', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
+      localStorage.setItem('token', res.data.token);
+      localStorage.setItem('user', JSON.stringify(res.data.user));
       navigate('/dashboard');
     } catch (err: any) {
+      console.error('Registration API error:', err.response?.data || err.message);
       setError(err.response?.data?.error || 'Registration failed. Please try again.');
-    } finally {
       setLoading(false);
     }
   };
@@ -74,7 +77,7 @@ export default function Register() {
           <div className="bg-zinc-950/80 backdrop-blur-xl border border-zinc-900 rounded-2xl p-7">
             <div className="mb-7">
               <h1 className="text-xl font-black text-white tracking-tight">Create Account</h1>
-              <p className="text-xs text-zinc-600 font-bold mt-0.5">Start distributing your music to every major store.</p>
+              <p className="text-xs text-white font-bold mt-0.5">Start distributing your music to every major store.</p>
             </div>
 
             {error && (
@@ -104,34 +107,48 @@ export default function Register() {
                     placeholder="Min. 8 characters" className={inputClass}
                     value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-zinc-400 transition-colors">
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white hover:text-zinc-400 transition-colors">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* Plan Select */}
               <div>
-                <label className={labelClass}>Choose Plan</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {plans.map((plan) => {
-                    const isSelected = formData.subscription === plan.id;
-                    return (
-                      <button key={plan.id} type="button"
-                        onClick={() => setFormData({ ...formData, subscription: plan.id })}
-                        className={`p-3 rounded-xl border transition-all text-center ${
-                          isSelected
-                            ? 'border-red-600 bg-red-600/10 text-white'
-                            : 'border-zinc-900 text-zinc-600 hover:border-zinc-700 hover:text-zinc-400'
-                        }`}
-                      >
-                        <plan.icon className={`w-4 h-4 mx-auto mb-1 ${isSelected ? 'text-red-500' : 'text-zinc-700'}`} />
-                        <div className="text-[11px] font-black">{plan.name}</div>
-                        <div className="text-[9px] text-zinc-600 font-bold mt-0.5">{plan.price}</div>
-                      </button>
-                    );
-                  })}
+                <label htmlFor="artisteName" className={labelClass}>Artiste Name</label>
+                <input id="artisteName" type="text" placeholder="Your stage name" className={inputClass}
+                  value={formData.artisteName} onChange={e => setFormData({ ...formData, artisteName: e.target.value })} />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="phone" className={labelClass}>Phone Number</label>
+                  <input id="phone" type="tel" placeholder="+234 800 000 0000" className={inputClass}
+                    value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
                 </div>
+                <div>
+                  <label htmlFor="whatsapp" className={labelClass}>WhatsApp</label>
+                  <input id="whatsapp" type="tel" placeholder="+234 800 000 0000" className={inputClass}
+                    value={formData.whatsapp} onChange={e => setFormData({ ...formData, whatsapp: e.target.value })} />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="stateOfOrigin" className={labelClass}>State of Origin</label>
+                  <input id="stateOfOrigin" type="text" placeholder="Lagos" className={inputClass}
+                    value={formData.stateOfOrigin} onChange={e => setFormData({ ...formData, stateOfOrigin: e.target.value })} />
+                </div>
+                <div>
+                  <label htmlFor="nationality" className={labelClass}>Nationality</label>
+                  <input id="nationality" type="text" placeholder="Nigerian" className={inputClass}
+                    value={formData.nationality} onChange={e => setFormData({ ...formData, nationality: e.target.value })} />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="socialLink" className={labelClass}>IG / FB Profile Link</label>
+                <input id="socialLink" type="url" placeholder="https://instagram.com/yourname" className={inputClass}
+                  value={formData.socialLink} onChange={e => setFormData({ ...formData, socialLink: e.target.value })} />
               </div>
 
               {/* Terms */}
@@ -140,11 +157,11 @@ export default function Register() {
                   className="mt-0.5 w-4 h-4 bg-zinc-900 border border-zinc-800 rounded"
                   checked={formData.agreeToTerms}
                   onChange={e => setFormData({ ...formData, agreeToTerms: e.target.checked })} />
-                <label htmlFor="terms" className="text-xs text-zinc-600 font-bold leading-relaxed">
+                <label htmlFor="terms" className="text-xs text-white font-bold leading-relaxed">
                   I agree to the{' '}
-                  <a href="#" className="text-zinc-400 hover:text-white transition-colors">Terms of Service</a>
+                  <a href="#" className="text-white hover:text-white transition-colors">Terms of Service</a>
                   {' '}and{' '}
-                  <a href="#" className="text-zinc-400 hover:text-white transition-colors">Privacy Policy</a>
+                  <a href="#" className="text-white hover:text-white transition-colors">Privacy Policy</a>
                 </label>
               </div>
 
@@ -158,9 +175,9 @@ export default function Register() {
               </button>
             </form>
 
-            <p className="text-center text-xs text-zinc-700 font-bold mt-6">
+            <p className="text-center text-xs text-white font-bold mt-6">
               Already have an account?{' '}
-              <Link to="/login" className="text-zinc-400 hover:text-white transition-colors font-black">
+              <Link to="/login" className="text-white hover:text-white transition-colors font-black">
                 Sign in
               </Link>
             </p>
